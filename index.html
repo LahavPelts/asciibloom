@@ -8,7 +8,7 @@
 </head><body>
 <main id="stage">
  <div id="top"><h1>ASCII bouquet</h1>
-  <div class="row"><button id="undo" class="i" aria-label="Undo" title="Undo">&#8630;</button><button id="redo" class="i" aria-label="Redo" title="Redo">&#8631;</button><button id="play" class="i" aria-label="Watch it bloom" title="Watch it bloom">&#9654;&#xFE0E;</button><button id="own">Build your own</button></div></div>
+  <div class="row"><button id="undo" class="i" aria-label="Undo" title="Undo">&#8630;</button><button id="redo" class="i" aria-label="Redo" title="Redo">&#8631;</button><button id="play" class="i" aria-label="Watch it bloom" title="Watch it bloom">&#9654;&#xFE0E;</button><button id="full" class="i" aria-label="Full view" title="Full view">&#x26F6;&#xFE0E;</button><button id="own">Build your own</button></div></div>
  <div id="fit" tabindex="0" role="img" aria-label="Your bouquet"><canvas id="c"></canvas><canvas id="g" hidden></canvas><canvas id="over"></canvas></div>
 </main>
 <div id="panel">
@@ -32,9 +32,10 @@
   <h3><label for="note">Message</label></h3>
   <input id="note" maxlength="66" dir="auto" autocomplete="off" placeholder="Leave empty for no card"></section>
  <section id="look" class="view" role="tabpanel" aria-labelledby="t-look" hidden>
+  <h3>Start from a scene</h3><div class="row" id="scenes"></div>
   <h3>Drawing</h3><div class="row" id="styles"></div>
   <div id="fine"><h3>Petals</h3><div class="row" id="looks"></div><h3>Characters</h3><div class="row" id="sizes"></div></div>
-  <h3>Movement</h3><div class="row"><button id="breeze" class="o">Sway</button><button id="smoke" class="o">Smoke</button></div>
+  <h3>Movement</h3><div class="row"><button id="breeze" class="o">Sway</button><button id="smoke" class="o">Smoke</button><button id="threads" class="o">Light threads</button></div>
   <h3>Backdrop</h3><div class="row" id="bgs"></div></section>
  <section id="keep" class="view" role="tabpanel" aria-labelledby="t-keep" hidden>
   <div class="row"><button class="main" id="stash">Put on the shelf</button><button id="png" hidden>Save picture</button><button id="copyc">Copy with colors</button><button id="copy">Copy plain text</button><button id="txt" hidden>Save text file</button></div>

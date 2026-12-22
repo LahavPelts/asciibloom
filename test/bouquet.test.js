@@ -9,7 +9,8 @@ for(const k of Object.keys(B.K))test(k+' is drawn, selectable and plain ASCII',(
   for(const bg of['Pond','White']){const g=B.build(base({f:[one(k)],bg}));
     assert.ok(g.o.filter(o=>o===0).length>60);assert.match(B.asText(g),/^[\x20-\x7e\n]+$/)}});
 test('tilt turns a flower',()=>assert.notEqual(B.asText(B.build(base({f:[one('Tulip')]}))),B.asText(B.build(base({f:[one('Tulip',{a:.6})]})))));
-test('every wrap draws, even with no flowers',()=>{for(const wrap of B.WRAPS)assert.ok(B.asText(B.build(base({wrap}))).length>200,wrap)});
+test('every wrap draws, even with no flowers',()=>{for(const wrap of B.WRAPS)if(wrap!=='Stems only')assert.ok(B.asText(B.build(base({wrap}))).length>200,wrap)});
+test('stems on their own show only when there are flowers',()=>{assert.equal(B.asText(B.build(base({wrap:'Stems only'}))),'');assert.ok(B.asText(B.build(base({wrap:'Stems only',f:[one('Rose')]}))).length>200)});
 test('flowers at the edges do not break the grid',()=>{for(const[x,y]of[[6,6],[82,6],[6,74],[82,74]]){const g=B.build(base({f:[one('Fern',{x,y,s:1.8})]}));assert.equal(g.ch.length,88*64)}});
 test('card text wraps, keeps every word and fits the box',()=>{
   const t='For you, one character at a time supercalifragilisticexpialidocious',l=[...B.noteLines(t)];

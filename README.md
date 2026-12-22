@@ -4,7 +4,7 @@ Build a bouquet where every petal is made of tiny colored characters. Pick a vas
 
 There are two ways of drawing, chosen in the Look tab:
 
-- **Detailed 3D**: petals are bent 3D surfaces, lit with WebGL 2 and turned into characters, with smoke, sparkles and falling petals. Petals can be solid or ethereal.
+- **Detailed 3D**: petals are bent 3D surfaces, lit with WebGL 2 and turned into characters, with smoke, glitter, threads of light and falling petals. Petals can be solid or ethereal.
 - **Classic**: flat line drawing on a coarser grid. Browsers without WebGL 2 get a finer version of this for the detailed look.
 
 ## Run it
@@ -22,6 +22,8 @@ Open `index.html` in a browser. There is nothing to install or build. The only o
 | Remove | Delete, or the Remove button |
 | Turn the whole bouquet | Drag beside it (detailed look) |
 | Watch it bloom again | The play button |
+| Fill the screen with the bouquet | The frame button, Escape to leave |
+| Start from a scene | Look tab |
 | Undo and redo | Ctrl+Z and Ctrl+Shift+Z |
 
 The current bouquet and the shelf are kept in the browser's local storage.

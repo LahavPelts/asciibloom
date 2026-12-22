@@ -24,7 +24,7 @@ function flower(g,own,k,color,cx,cy,r,light,{tilt=0,open=1,c2,from=[MX,NECK]}={}
     paint(g,own,(x,y)=>{const e=ell(x,y,X,Y,r*.62,r*.72,a);return e<1?[1,.7-.4*e,0]:undefined},X-r,Y-r,X+r,Y+r,[GREEN],':;|%#',light,1)}
   paint(g,own,(X,Y)=>{const x=(X-cx)/r,y=(Y-cy)/r;return lit(d.f(x*c+y*s,y*c-x*s),x,y)},
     cx-r*1.15,cy-r*1.15,cx+r*1.15,cy+r*1.15,[COL[color],COL[c2]||d.c1||GREEN,GREEN,COL.Lemon],d.ramp,light,1)}
-const PAPER=['Plain','Dots','Stripes','Newsprint'],WRAPS=[...PAPER,'Vase','Just ribbon'];
+const PAPER=['Plain','Dots','Stripes','Newsprint'],WRAPS=[...PAPER,'Vase','Just ribbon','Stems only'];
 const NEWS='FRESH FLOWERS TODAY * ROSES ARE RED * SPRING ARRIVES EARLY * PICK A DAISY * ';
 const fold=(x,h)=>floor((x-MX)/h*3.5+20);
 const WATER=[196,80,4],SHINE=[50,30,24];
@@ -46,7 +46,7 @@ function front(g,S,light,time){
       const h=6+(y-NECK)*.62;return d<h&&y<100+2*sin(x*.9)?pat(x,y,h,.6):undefined},4,44,84,104,col,'.:-=+*#',light,1);
     if(S.wrap==='Newsprint')for(let i=0;i<g.w*g.h;i++)if(g.o[i]===-1&&g.c[i]===col[0]&&'.:-=+*#'.includes(g.ch[i])&&g.v[i]>.36){const y=floor(i/g.w);g.ch[i]=NEWS[(i%g.w+y*17)%NEWS.length];g.v[i]=y&1?.75:.95}
   }else if(S.wrap==='Vase')paint(g,-1,(x,y)=>vaseFront(x,y,VASES[S.vase],S.pat,time),14,67,74,105,vaseCols(S),VASES[S.vase].glass?'.:|=+*#':'.:-=+*o#%@',light,1);
-  if(S.wrap==='Vase')return;
+  if(S.wrap==='Vase'||S.wrap==='Stems only')return;
   const rib=(x,y)=>{const X=x-MX,Y=y-NECK-1;if(hypot(X/2.6,Y/3)<1)return[50,.9,1];
     for(const s of[-1,1]){const d=ell(X,Y,s*8,-2+.4*sin(time*1.6+s),7,4,s*-.3);if(d<1)return[d<.45?31+s:21+s,d<.45?.25:.9-d*.3,1];
       const c=s*(1.5+Y*.42+sin(Y*.35+time*1.5)*1.2);if(Y>0&&Y<17+s*1.5&&abs(X-c)<1.8)return[11+s,.8-Y*.02,1]}
@@ -57,7 +57,7 @@ function stem(g,x0,y0,x1,y1,b,i,from,light){const wide=ENV.hi?[0,1]:[0];let px;
   for(let y=y0+(y1-y0)*from;y<y1;y+=g.cv*.5){const X=bend(x0,x1,(y-y0)/(y1-y0),b)/g.cu,Y=floor(y/g.cv),d=px===undefined?0:X-px;px=X;
     for(const w of wide){const c=floor(X)+w;if(c<0||c>=g.w||Y<0||Y>=g.h)continue;const k=Y*g.w+c;g.ch[k]=d>.3?'\\':d<-.3?'/':w?'!':'|';g.c[k]=GREEN;g.v[k]=(light?.35:.5)+(i%3)*.1-w*.22;g.o[k]=-1}}}
 function build(S,{q=S.hi?FINE:1,time=0,life}={}){const g=gridFor(q),light=isLight(S.bg),V=S.wrap==='Vase'&&VASES[S.vase];ENV.hi=!!S.hi;ENV.anim=1;back(g,S,light,time);
-  const foot=V?.glass?(S.vase==='Goblet'?88:100):S.wrap==='Just ribbon'?101:0;
+  const foot=V?.glass?(S.vase==='Goblet'?88:100):S.wrap==='Just ribbon'?101:S.wrap==='Stems only'?112:0;
   const F=S.f.map((f,i)=>{let{x,y}=f;const l=life?life(f,i):{stem:1,open:1},nx=MX+(i%7-3)*.9;
     if(time){const h=(NECK-y)/60;x+=sin(time*1.3+f.x*.07)*1.9*h+sin(time*2.9+i)*.35*h;y+=cos(time*1.1+f.x*.1)*.5*h}
     return{...f,x,y,nx,l,tip:[bend(x,nx,1-l.stem,.18),y+(NECK-y)*(1-l.stem)],sway:time?sin(time*1.7+i*1.3)*.05:0}});
@@ -126,4 +126,4 @@ const valid=s=>!!s&&Array.isArray(s.f)&&s.f.length<=60&&s.f.every(f=>f&&has(K,f.
   &&WRAPS.includes(s.wrap)&&has(COL,s.wc)&&has(COL,s.rc)&&has(BG,s.bg)&&typeof s.note==='string'
   &&(!s.vase||has(VASES,s.vase))&&(!s.pat||PATTERNS.includes(s.pat))&&(!s.look||['Solid','Ethereal'].includes(s.look))&&(!s.chars||['Fine','Medium','Large'].includes(s.chars));
 // Fills in what older bouquets did not have.
-const complete=s=>({hi:false,vase:'Round',pat:'Plain',look:'Solid',smoke:true,chars:'Fine',...s});
+const complete=s=>({hi:false,vase:'Round',pat:'Plain',look:'Solid',smoke:true,threads:true,chars:'Fine',...s});

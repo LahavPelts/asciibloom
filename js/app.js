@@ -1,10 +1,17 @@
 // The editor: state, undo, dragging, tabs, the shelf and exports.
 {
 const $=i=>document.getElementById(i);
-const START=complete({f:[['Fern','Leaf',12,34,1.1,0],['Fern','Leaf',78,34,1.1,0],['Eucalyptus','Sage',30,18,1,0],['Eucalyptus','Sage',60,17,1,0],
+const stemsOf=l=>l.map(([k,c,x,y,s=1,a=0,o=1,c2])=>({k,c,x,y,s,a,o,...(c2&&{c2})}));
+const scene=o=>complete({wrap:'Vase',vase:'Round',pat:'Plain',wc:'Blue',rc:'White',bg:'Night',note:'',hi:true,...o,f:stemsOf(o.f)});
+const SCENES={
+ 'Glowing lilies':scene({look:'Ethereal',wrap:'Stems only',f:[['Lily','Pink',68,48,1.8,.05,.45],['Lily','Pink',55,25,2.05,.2],['Lily','Pink',26,48,2,.75]]}),
+ 'Lily bouquet':scene({vase:'Ginger jar',pat:'Blossoms',f:[['Fern','Leaf',12,34,1.1,0],['Fern','Leaf',78,34,1.1,0],['Eucalyptus','Sage',30,18,1,0],['Eucalyptus','Sage',60,17,1,0],
   ['Lily','Lilac',42,14,.8,.4,.5],['Lily','Red',60,16,.75,.1,.45],['Lily','White',20,24,1.05,.2],['Lily','Lemon',72,24,1.05,.3,.85],
-  ['Lily','Red',45,29,1.4,.1],['Lily','Lemon',14,46,1.05,.9],['Lily','Pink',74,45,1.2,.3],['Lily','Pink',27,44,1.45,.6],['Lily','White',58,43,1.55,0],['Lily','Coral',42,60,1.35,.45]].map(([k,c,x,y,s,a,o=1])=>({k,c,x,y,s,a,o})),
-  wrap:'Vase',vase:'Ginger jar',pat:'Blossoms',wc:'Blue',rc:'White',bg:'Night',note:'',hi:true});
+  ['Lily','Red',45,29,1.4,.1],['Lily','Lemon',14,46,1.05,.9],['Lily','Pink',74,45,1.2,.3],['Lily','Pink',27,44,1.45,.6],['Lily','White',58,43,1.55,0],['Lily','Coral',42,60,1.35,.45]]}),
+ 'Daisy bouquet':scene({wrap:'Just ribbon',rc:'Blush',f:[['Gypsophila','Blush',30,16],['Gypsophila','White',60,15],['Eucalyptus','Sage',16,28],['Eucalyptus','Sage',74,28],['Daisy','White',44,18,1.4],['Daisy','White',24,30,1.5],['Daisy','White',64,29,1.5],['Daisy','White',14,49,1.3],['Daisy','White',74,49,1.3],['Daisy','White',43,38,1.8],['Daisy','White',29,54,1.5],['Daisy','White',59,54,1.5]]}),
+ 'Ghost dahlias':scene({look:'Ethereal',wrap:'Stems only',f:[['Dahlia','Blush',44,28,2,.2],['Dahlia','Blush',22,52,1.35,.5],['Dahlia','Pink',68,62,1.3,.1]]})
+};
+const START=SCENES['Glowing lilies'];
 const KEY='ascii-bouquet-1',SHELF='ascii-bouquet-shelf-1',COLORS=Object.keys(COL),MAX=60;
 let S,sel=-1,past=[],fut=[],next='',shelf=[],tab='add';
 let studio,flat,G,raf=0,births=new Map(),breeze,clock=0,before=0,turn=0,wantTurn=0,view={k:1,x:0,y:0},pose={turn:0,roll:0};
@@ -18,7 +25,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)');
 
 // ---------- drawing ----------
 const deep=()=>S.hi&&studio; // the 3D look; without WebGL the detailed look falls back to a finer flat drawing
-const STEM=750,OPEN=1700;
+const STEM=900,OPEN=2300;
 function life(now){if(!births.size)return;for(const[f,t]of births)if(now-t>STEM+OPEN||!S.f.includes(f))births.delete(f);if(!births.size)return;
   return f=>{const t=births.get(f);if(t===undefined)return{stem:1,open:1};const d=now-t;return{stem:ease(clamp(d/STEM)),open:clamp((d-STEM*.6)/OPEN)}}}
 function bloom(list,gap=130){if(still.matches)return;const t=performance.now();list.forEach((f,i)=>births.set(f,t+i*gap))}
@@ -72,13 +79,13 @@ function ui(){save();const f=S.f[sel],l=isLight(S.bg),r=document.documentElement
   $('nostems').hidden=S.f.length>0;$('stems').innerHTML=S.f.map((q,i)=>`<button class="stem" data-i="${i}"><i style="--b:${css(COL[q.c],.62)}"></i>${label(q.k)}</button>`).join('');
   const vase=S.wrap==='Vase';for(const b of document.querySelectorAll('#vases button,#papers button'))b.setAttribute('aria-pressed',b.dataset.w===S.wrap&&(!vase||b.dataset.v===S.vase));
   $('pats').hidden=!vase;$('wcname').textContent=vase?'Vase color':'Paper color';$('rcname').textContent=vase?'Pattern color':'Ribbon color';
-  $('wcname').hidden=$('wcs').hidden=S.wrap==='Just ribbon';$('rcname').hidden=$('rcs').hidden=vase&&S.pat==='Plain'&&S.vase!=='Basket';
+  $('wcname').hidden=$('wcs').hidden=['Just ribbon','Stems only'].includes(S.wrap);$('rcname').hidden=$('rcs').hidden=S.wrap==='Stems only'||vase&&S.pat==='Plain'&&S.vase!=='Basket';
   options('patrow',S.pat,PATTERNS,v=>{change(()=>S.pat=v);thumbs()});
   swatches('wcs',S.wc,COLORS,v=>{change(()=>S.wc=v);thumbs()});swatches('rcs',S.rc,COLORS,v=>{change(()=>S.rc=v);thumbs()});
   swatches('bgs',S.bg,Object.keys(BG),v=>{change(()=>S.bg=v);thumbs()});
   options('styles',S.hi?'Detailed 3D':'Classic',['Detailed 3D','Classic'],v=>{change(()=>S.hi=v!=='Classic');size();thumbs()});
   $('fine').hidden=!deep();options('looks',S.look,['Solid','Ethereal'],v=>change(()=>S.look=v));options('sizes',S.chars,Object.keys(CHARS),v=>{change(()=>S.chars=v);size()});
-  $('breeze').setAttribute('aria-pressed',breeze);$('smoke').setAttribute('aria-pressed',S.smoke);$('smoke').hidden=!deep()||l;
+  $('breeze').setAttribute('aria-pressed',breeze);$('smoke').setAttribute('aria-pressed',S.smoke);$('threads').setAttribute('aria-pressed',S.threads);$('smoke').hidden=$('threads').hidden=!deep()||l;
   if($('note').value!==S.note)$('note').value=S.note;
   const n={};S.f.forEach(q=>n[label(q.k)]=(n[label(q.k)]||0)+1);
   $('fit').setAttribute('aria-label','Your bouquet: '+(Object.entries(n).map(([k,v])=>v+' '+k).join(', ')||'empty')+(f?`. ${label(f.k)} selected, arrow keys move it`:'. Press Enter to select a flower'));
@@ -112,7 +119,7 @@ function pointer(){const c=$('fit'),pts=new Map();let drag=null,two=null,spin=nu
   c.onpointerdown=e=>{if(e.button)return;const p=at(e);c.setPointerCapture(e.pointerId);
     if(pts.size>1)return;pts.set(e.pointerId,p);
     if(pts.size===2){const f=S.f[sel];if(f){drag=drag||{f,moved:0};two={...span(),s:f.s,t:f.a||0}}return}
-    const i=hit(p);c.focus({preventScroll:true});drag=spin=null;if(i<0&&deep())spin={x:e.clientX,t:turn};
+    const i=document.body.classList.contains('full')?-1:hit(p);c.focus({preventScroll:true});drag=spin=null;if(i<0&&deep())spin={x:e.clientX,t:turn};
     if(i>=0){const f=S.f[i];drag={f,i,dx:f.x-p[0],dy:f.y-p[1],p,moved:0};c.classList.add('drag')}if(i!==sel){sel=i;soon();if(i<0)ui()}};
   c.onpointermove=e=>{if(!pts.has(e.pointerId))return;const p=at(e);pts.set(e.pointerId,p);if(spin&&pts.size===1&&!drag){wantTurn=clamp(spin.t+(e.clientX-spin.x)*.006,-1.2,1.2);return soon()}if(!drag)return;
     if(two){const n=span();moved();drag.f.s=clamp(two.s*n.d/two.d,.4,1.8);drag.f.a=two.t+atan2(sin(n.a-two.a),cos(n.a-two.a));return soon()}
@@ -167,12 +174,17 @@ function start(d){
   $('sel').addEventListener('click',e=>{const a=e.target.dataset.a;if(a){act(a);($('sel').querySelector(`[data-a="${a}"]`)||$('fit')).focus({preventScroll:true})}});
   $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.id.slice(2))};
   const tile=(w,v)=>`<button data-w="${w}"${v?` data-v="${v}"`:''}><canvas aria-hidden="true"></canvas>${v||(w==='Plain'?'Plain paper':w)}</button>`;
-  $('vases').innerHTML=Object.keys(VASES).map(v=>tile('Vase',v)).join('');$('papers').innerHTML=[...PAPER,'Just ribbon'].map(w=>tile(w)).join('');
+  $('vases').innerHTML=Object.keys(VASES).map(v=>tile('Vase',v)).join('');$('papers').innerHTML=[...PAPER,'Just ribbon','Stems only'].map(w=>tile(w)).join('');
   $('vases').onclick=$('papers').onclick=e=>{const b=e.target.closest('button');if(b)change(()=>{S.wrap=b.dataset.w;if(b.dataset.v)S.vase=b.dataset.v})};
   $('stems').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;ui();$('sel').scrollTop=0}};
   for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{show(b.dataset.go);$('t-'+b.dataset.go).focus()};
   $('own').onclick=()=>{change(()=>{S={...S,f:[],wrap:'Vase',note:'',hi:true};sel=-1});size();thumbs();show('wrap');$('wrap').scrollTop=0;say('Pick a vase first, then add flowers one by one.',past.at(-1).f.length?['Undo',()=>step(past,fut)]:null)};
   $('play').onclick=()=>{sel=-1;ui();if(still.matches)return say('Your device asks for less motion, so blooming is off.');births.clear();bloom(S.f)};
+  $('threads').onclick=()=>change(()=>S.threads=!S.threads);
+  $('scenes').innerHTML=Object.keys(SCENES).map(n=>`<button data-s="${n}">${n}</button>`).join('');
+  $('scenes').onclick=e=>{const n=e.target.dataset.s;if(!n)return;change(()=>{S=clone(SCENES[n]);sel=-1});size();thumbs();births.clear();bloom(S.f,260);say('Undo brings back the bouquet you had.')};
+  const wide=on=>{sel=-1;ui();document.body.classList.toggle('full',on);$('full').setAttribute('aria-pressed',on);$('full').setAttribute('aria-label',on?'Back to editing':'Full view')};
+  $('full').onclick=()=>wide(!document.body.classList.contains('full'));addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full'))wide(false)});
   $('smoke').onclick=()=>change(()=>S.smoke=!S.smoke);
   let typing=0;$('note').onfocus=()=>typing=0;$('note').oninput=e=>{if(!typing){mark();typing=1}S.note=e.target.value;save();$('undo').disabled=false;soon()};
   $('undo').onclick=()=>step(past,fut);$('redo').onclick=()=>step(fut,past);
