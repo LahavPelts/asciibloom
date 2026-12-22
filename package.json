@@ -1,0 +1,7 @@
+{
+  "name": "asciibloom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build a colorful bouquet out of ASCII characters",
+  "scripts": { "test": "node --test test/*.test.js" }
+}
