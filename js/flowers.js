@@ -4,8 +4,10 @@ const {PI,abs,sin,cos,hypot,floor,round,min,max,atan2,sqrt}=Math;
 const W=88,H=64,CH=1.7,MX=44,NECK=79;
 
 // ---------- colors: hue, saturation, lightness shift ----------
-const COL={Red:[354,88,-8],Coral:[14,95,2],Pink:[334,88,6],Blush:[346,80,16],Marigold:[36,98,2],Lemon:[52,95,4],White:[45,35,24],Lilac:[282,68,10],Violet:[262,78,2],Blue:[212,85,4],Leaf:[128,48,-6],Sage:[158,26,4]};
-const BG={Night:'#060408',Pond:'#0c3236',Plum:'#3a0d2e',Ink:'#15161c',Butter:'#ffe894',Sky:'#bfe6f5',White:'#ffffff'};
+// The first eight are the forest palette the page itself is drawn in.
+const COL={Rust:[17,94,-7],Oxblood:[4,90,-14],Ochre:[44,86,-11],Moss:[66,76,-13],Caramel:[31,46,6],Wheat:[38,78,24],Bark:[22,62,-26],Olive:[73,70,-22],Red:[354,88,-8],Coral:[14,95,2],Pink:[334,88,6],Blush:[346,80,16],Marigold:[36,98,2],Lemon:[52,95,4],White:[45,35,24],Lilac:[282,68,10],Violet:[262,78,2],Blue:[212,85,4],Leaf:[128,48,-6],Sage:[158,26,4]};
+const PAINT={Rust:'#ad3707',Oxblood:'#770c04',Ochre:'#b28710',Moss:'#8d9c16',Caramel:'#c69b6e',Wheat:'#f4d8a7',Bark:'#53270d',Olive:'#51640f'}; // their exact swatches
+const BG={Night:'#060408',Forest:'#0b0f04',Bark:'#1c0d04',Pond:'#0c3236',Plum:'#3a0d2e',Ink:'#15161c',Butter:'#ffe894',Sky:'#bfe6f5',White:'#ffffff'};
 const isLight=bg=>['Butter','Sky','White'].includes(bg);
 const css=(c,v,light)=>{v=max(0,min(1,v));const l=light?14+v*32-(c[0]>35&&c[0]<60?5:0):34+v*42+c[2];return`hsl(${c[0]+(v-.5)*14|0} ${c[1]}% ${min(96,l)|0}%)`};
 const GREEN=COL.Leaf,GOLD=[42,95,4],BROWN=[24,60,-14],DARK=[290,30,-16];

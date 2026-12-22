@@ -84,10 +84,10 @@ const NX=62; // card's left column; the box is 26 wide
 const noteTop=(g,h=g.h)=>h-3-g.note.length-2;
 const fontAt=px=>`600 ${px}px "Azeret Mono",Menlo,Consolas,monospace`;
 function letters(x,cw,ch=cw*CH){x.font=fontAt(min(cw*CH,ch)*1.02);x.textAlign='center';x.textBaseline='middle'}
-function drawCard(x,g,cw){if(!g.note.length)return;letters(x,cw);const t=noteTop(g,H),n=g.note.length+2;x.fillStyle='#fff8ee';x.fillRect(NX*cw,t*cw*CH,26*cw,n*cw*CH);x.fillStyle='#3b0b22';
+function drawCard(x,g,cw){if(!g.note.length)return;letters(x,cw);const t=noteTop(g,H),n=g.note.length+2;x.fillStyle='#f1e6d0';x.fillRect(NX*cw,t*cw*CH,26*cw,n*cw*CH);x.fillStyle='#2c3809';
   const put=(s,r)=>{for(let i=0;i<26;i++)x.fillText(s[i],(NX+i+.5)*cw,(t+r+.5)*cw*CH)},bar='+'+'-'.repeat(24)+'+';put(bar,0);put(bar,n-1);
   g.note.forEach((l,r)=>{put('|'+' '.repeat(24)+'|',r+1);x.fillText(l,(NX+13)*cw,(t+r+1.5)*cw*CH,23*cw)})}
-function drawMarks(x,f,r,cw,light){const q=3;x.strokeStyle=light?'#3b0b22':'#fff';x.lineWidth=max(2,cw*.28);x.beginPath();
+function drawMarks(x,f,r,cw,light){const q=3;x.strokeStyle=light?'#2c3809':'#f4d8a7';x.lineWidth=max(2,cw*.28);x.beginPath();
   for(const a of[-1,1])for(const b of[-1,1]){const X=f.x+a*r,Y=f.y+b*r;x.moveTo((X-a*q)*cw,Y*cw);x.lineTo(X*cw,Y*cw);x.lineTo(X*cw,(Y-b*q)*cw)}x.stroke()}
 // A still picture, cw pixels per character.
 function draw(cv,g,cw,light,bg){const x=cv.getContext('2d'),ch=cw*CH;if(bg){x.fillStyle=bg;x.fillRect(0,0,cv.width,cv.height)}else x.clearRect(0,0,cv.width,cv.height);
@@ -107,7 +107,7 @@ function screen(cv){const x=cv.getContext('2d'),SHADES=20;let pw,ph,w,slots,shee
 // Rows of [character, color], for copying as text.
 const gridRows=(g,light)=>Array.from({length:g.h},(_,j)=>Array.from({length:g.w},(_,i)=>{const k=j*g.w+i,ch=g.ch[k];return[ch,ch===' '?'':css(g.c[k],g.v[k],light)]}));
 function finish(rows,note,light){ // writes the card at the bottom right and trims the empty edges
-  if(note.length){const wide=rows[0].length,t=noteTop({note},rows.length),ink=light?'#3b0b22':'#fff8ee',bar='+'+'-'.repeat(24)+'+';
+  if(note.length){const wide=rows[0].length,t=noteTop({note},rows.length),ink=light?'#2c3809':'#f1e6d0',bar='+'+'-'.repeat(24)+'+';
     const put=(r,s)=>rows[t+r].splice(max(0,wide-26),26,...[...s].map(ch=>[ch,ink]));put(0,bar);put(note.length+1,bar);
     note.forEach((l,r)=>{const n=24-[...l].length;put(r+1,'|'+' '.repeat(n>>1)+l+' '.repeat(n-(n>>1))+'|')})}
   for(const r of rows)r.length=r.findLastIndex(c=>c[0]!==' ')+1;

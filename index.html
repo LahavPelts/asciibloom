@@ -3,13 +3,14 @@
 <title>ASCII bouquet maker</title>
 <meta name="claude:search" content="A bouquet builder where 3D flowers are drawn live in thousands of tiny glowing ASCII characters. Pick a vase and its pattern, add lilies, roses, tulips and more one by one, set each flower's color, size, tilt and how open it is, and watch the bouquet grow, bloom and sway among smoke and sparkles. Save a picture, copy it as text, or keep several on a shelf. Text art, flower arranging, digital bouquet.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head><body>
 <main id="stage">
  <div id="top"><h1>ASCII bouquet</h1>
   <div class="row"><button id="undo" class="i" aria-label="Undo" title="Undo">&#8630;</button><button id="redo" class="i" aria-label="Redo" title="Redo">&#8631;</button><button id="play" class="i" aria-label="Watch it bloom" title="Watch it bloom">&#9654;&#xFE0E;</button><button id="full" class="i" aria-label="Full view" title="Full view">&#x26F6;&#xFE0E;</button><button id="own">Build your own</button></div></div>
  <div id="fit" tabindex="0" role="img" aria-label="Your bouquet"><canvas id="c"></canvas><canvas id="g" hidden></canvas><canvas id="over"></canvas></div>
+ <div id="read"></div>
 </main>
 <div id="panel">
  <div id="msg" role="status" hidden></div>

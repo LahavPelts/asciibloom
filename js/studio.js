@@ -148,7 +148,7 @@ void main(){vec2 px=gl_FragCoord.xy;ivec2 i=min(ivec2(px/uCell),uGrid-1);vec4 s=
   o=vec4(uBg+hot*m+c*.2+glow*glow*.45+glow*.12,1.);}`;
 
 // ---------- renderer ----------
-const THREADS=[[.62,1,.6],[1,.93,.74],[1,.66,.48],[1,.5,.72]]; // pale green, cream, peach, pink
+const THREADS=[[.76,.88,.2],[1,.93,.74],[1,.72,.42],[1,.42,.16]]; // moss, cream, caramel, rust
 const CHARS={Fine:225,Medium:150,Large:92};
 function rgb(c){const h=c[0]/360,s=c[1]/100,l=clamp((52+c[2])/100,.1,.92),a=s*min(l,1-l),f=n=>{const k=(n+h*12)%12;return l-a*max(-1,min(k-3,9-k,1))};return[f(0),f(8),f(4)].map(v=>v**1.25)}
 function Studio(cv){
@@ -242,5 +242,5 @@ function Studio(cv){
     for(let j=rows-1;j>=0;j--){const r=[];for(let i=0;i<cols;i++){const[a,b,c,z]=px.subarray((j*cols+i)*4,(j*cols+i)*4+4),l=max(a,b,c)/255,v=light?z/255*(1-.55*(a*.3+b*.59+c*.11)/255):l;if(v<INK_FLOOR||z<40){r.push([' ',''])}else{const k=light?.62:1.12/max(l,.05)**.2,q=x=>min(255,round(x*k/24)*24);r.push([GLYPHS[clamp(floor(clamp(v)**.8*N),1,N-1)],`rgb(${q(a)},${q(b)},${q(c)})`])}}out.push(r)}return out}
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});
   cv.addEventListener('webglcontextrestored',()=>{lost=false;fontTex=null;init();api.onrestore?.()});
-  const api={resize,render,read,onrestore:null,refont(){if(!T)return;gl.deleteTexture(fontTex);fontTex=font()}};
+  const api={resize,render,read,grid:()=>[cols,rows],onrestore:null,refont(){if(!T)return;gl.deleteTexture(fontTex);fontTex=font()}};
   try{init()}catch(e){console.error(e);return null}return api}

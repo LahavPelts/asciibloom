@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const src=['flowers','vases','bouquet','studio'].map(f=>fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8')).join('\n');
-const B=vm.runInNewContext(src+';({K,NAMES,WRAPS,BG,build,asText,asHTML,noteLines,valid,complete,air,VASES,PATTERNS,SHAPES,packSheets,place,facing,project,turnOf})',{});
+const B=vm.runInNewContext(src+';({K,NAMES,WRAPS,COL,PAINT,BG,build,asText,asHTML,noteLines,valid,complete,air,VASES,PATTERNS,SHAPES,packSheets,place,facing,project,turnOf})',{});
 const base=o=>({f:[],wrap:'Plain',wc:'Blush',rc:'Red',bg:'Pond',note:'',hi:false,vase:'Round',pat:'Plain',...o});
 const one=(k,o)=>({k,c:B.K[k].c[0],x:44,y:30,s:1,a:0,...o});
 
@@ -16,6 +16,7 @@ test('card text wraps, keeps every word and fits the box',()=>{
   const t='For you, one character at a time supercalifragilisticexpialidocious',l=[...B.noteLines(t)];
   assert.ok(l.every(s=>[...s].length<=22));assert.equal(l.join('').replace(/ /g,''),t.replace(/ /g,''));assert.equal(B.noteLines('  ').length,0)});
 test('Hebrew cards keep their text',()=>assert.ok(B.asText(B.build(base({note:'יום הולדת שמח'}))).includes('יום הולדת שמח')));
+test('the forest palette swatches are all real colors',()=>{for(const n in B.PAINT)assert.ok(B.COL[n],n);assert.equal(Object.keys(B.PAINT).length,8)});
 test('colored copy escapes the card and matches the plain text',()=>{const g=B.build(base({f:[one('Rose')],note:'<b>&"hi"</b>'})),h=B.asHTML(g,'Pond');
   assert.ok(!h.includes('<b>'));const un=h.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');assert.equal(un,B.asText(g))});
 test('valid accepts old saves and rejects broken ones',()=>{const{a,...old}=one('Rose');const o=base({f:[old]});for(const k of['hi','vase','pat'])delete o[k];assert.ok(B.valid(o));assert.equal(B.complete(o).vase,'Round');assert.ok(!B.valid(base({vase:'Nope'})));
