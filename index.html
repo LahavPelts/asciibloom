@@ -1,38 +1,49 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>ASCII bouquet maker</title>
-<meta name="claude:search" content="A bouquet builder where every flower is drawn in colorful ASCII characters. Pick from sixteen flowers and greens, drag, tilt, recolor and resize them, choose wrapping paper and a ribbon, and write a gift card. Copy the result as text, with or without colors, save it as a picture, or keep several on a shelf. Text art, flower arranging, digital bouquet.">
+<meta name="claude:search" content="A bouquet builder where 3D flowers are drawn live in thousands of tiny glowing ASCII characters. Pick a vase and its pattern, add lilies, roses, tulips and more one by one, set each flower's color, size, tilt and how open it is, and watch the bouquet grow, bloom and sway among smoke and sparkles. Save a picture, copy it as text, or keep several on a shelf. Text art, flower arranging, digital bouquet.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head><body>
 <main id="stage">
  <div id="top"><h1>ASCII bouquet</h1>
-  <div class="row"><button id="undo" class="i" aria-label="Undo" title="Undo">&#8630;</button><button id="redo" class="i" aria-label="Redo" title="Redo">&#8631;</button><button id="rand">Surprise me</button></div></div>
- <div id="fit"><canvas id="c" tabindex="0" role="img" aria-label="Your bouquet"></canvas></div>
+  <div class="row"><button id="undo" class="i" aria-label="Undo" title="Undo">&#8630;</button><button id="redo" class="i" aria-label="Redo" title="Redo">&#8631;</button><button id="play" class="i" aria-label="Watch it bloom" title="Watch it bloom">&#9654;&#xFE0E;</button><button id="own">Build your own</button></div></div>
+ <div id="fit" tabindex="0" role="img" aria-label="Your bouquet"><canvas id="c"></canvas><canvas id="g" hidden></canvas><canvas id="over"></canvas></div>
 </main>
 <div id="panel">
  <div id="msg" role="status" hidden></div>
  <div id="sel" class="view" hidden></div>
- <div id="tabs" role="tablist" aria-label="Tools"><button role="tab" id="t-add" aria-controls="add">Flowers</button><button role="tab" id="t-wrap" aria-controls="wrap">Wrap</button><button role="tab" id="t-card" aria-controls="card">Card</button><button role="tab" id="t-keep" aria-controls="keep">Keep</button></div>
+ <div id="tabs" role="tablist" aria-label="Tools"><button role="tab" id="t-wrap" aria-controls="wrap">Vase</button><button role="tab" id="t-add" aria-controls="add">Flowers</button><button role="tab" id="t-card" aria-controls="card">Card</button><button role="tab" id="t-look" aria-controls="look">Look</button><button role="tab" id="t-keep" aria-controls="keep">Keep</button></div>
+ <section id="wrap" class="view" role="tabpanel" aria-labelledby="t-wrap" hidden>
+  <div class="tiles" id="vases"></div>
+  <div id="pats"><h3>Pattern</h3><div class="row" id="patrow"></div></div>
+  <h3 id="wcname">Main color</h3><div class="row" id="wcs"></div>
+  <h3 id="rcname">Second color</h3><div class="row" id="rcs"></div>
+  <h3>Or wrap it in paper</h3><div class="tiles" id="papers"></div>
+  <div class="row next"><button class="main" data-go="add">Choose the flowers</button></div></section>
  <section id="add" class="view" role="tabpanel" aria-labelledby="t-add">
   <div class="slide" id="next" role="group" aria-label="Color of the next flower"></div>
-  <div id="pick"></div>
-  <p>Drag a flower to move it, or tap it to change its color, size or tilt. Two fingers resize and turn it.</p></section>
- <section id="wrap" class="view" role="tabpanel" aria-labelledby="t-wrap" hidden>
-  <div class="row" id="wraps"></div>
-  <h3>Paper or vase color</h3><div class="row" id="wcs"></div>
-  <h3>Ribbon color</h3><div class="row" id="rcs"></div>
-  <h3>Backdrop</h3><div class="row" id="bgs"></div></section>
+  <div id="pick" class="tiles"></div>
+  <h3>In your bouquet</h3><p id="nostems">Tap a flower above to add the first one.</p><div class="row" id="stems"></div>
+  <p>Drag a flower to move it, or tap it to change its color, size, tilt and how open it is. Two fingers resize and turn it. Drag beside the bouquet to turn all of it.</p>
+  <div class="row next"><button class="main" data-go="card">Write the card</button><button id="rand">Surprise me</button><button id="clear">Take all flowers out</button></div></section>
  <section id="card" class="view" role="tabpanel" aria-labelledby="t-card" hidden>
   <h3><label for="note">Message</label></h3>
   <input id="note" maxlength="66" dir="auto" autocomplete="off" placeholder="Leave empty for no card"></section>
+ <section id="look" class="view" role="tabpanel" aria-labelledby="t-look" hidden>
+  <h3>Drawing</h3><div class="row" id="styles"></div>
+  <div id="fine"><h3>Petals</h3><div class="row" id="looks"></div><h3>Characters</h3><div class="row" id="sizes"></div></div>
+  <h3>Movement</h3><div class="row"><button id="breeze" class="o">Sway</button><button id="smoke" class="o">Smoke</button></div>
+  <h3>Backdrop</h3><div class="row" id="bgs"></div></section>
  <section id="keep" class="view" role="tabpanel" aria-labelledby="t-keep" hidden>
-  <div class="row"><button class="main" id="stash">Put on the shelf</button><button id="png" hidden>Save picture</button><button id="copyc">Copy with colors</button><button id="copy">Copy plain text</button><button id="txt" hidden>Save text file</button><button id="breeze" class="o" aria-pressed="false">Breeze</button><button id="clear">Start empty</button></div>
+  <div class="row"><button class="main" id="stash">Put on the shelf</button><button id="png" hidden>Save picture</button><button id="copyc">Copy with colors</button><button id="copy">Copy plain text</button><button id="txt" hidden>Save text file</button></div>
   <textarea id="raw" readonly hidden aria-label="Bouquet as text"></textarea>
   <h3>Your shelf</h3><p id="none">Nothing here yet. Bouquets you put on the shelf stay in this browser.</p><div id="shelf"></div></section>
 </div>
 <script src="js/flowers.js"></script>
+<script src="js/vases.js"></script>
 <script src="js/bouquet.js"></script>
+<script src="js/studio.js"></script>
 <script src="js/app.js"></script>
 </body></html>
