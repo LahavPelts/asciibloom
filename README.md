@@ -2,6 +2,8 @@
 
 Build a bouquet where every petal is made of tiny colored characters. Pick a vase, add each flower, and set its color, size, tilt and how open it is. Then watch it grow, bloom and sway, and save it as a picture or as text.
 
+![A bouquet of roses, lilies and sunflowers in an urn, drawn with glowing text characters, next to the flower picker](assets/screenshot.jpg)
+
 There are two ways of drawing, chosen in the Look tab:
 
 - **Detailed 3D**: petals are bent 3D surfaces, lit with WebGL 2 and turned into characters, with smoke, glitter, threads of light and falling petals. Petals can be solid or ethereal.
@@ -10,6 +12,14 @@ There are two ways of drawing, chosen in the Look tab:
 ## Run it
 
 Open `index.html` in a browser. There is nothing to install or build. The only outside resource is the Azeret Mono font, and the page works without it.
+
+## Tests
+
+```sh
+npm test
+```
+
+Needs Node.js 20 or newer. The tests also run on every push.
 
 ## Controls
 
